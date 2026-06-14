@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ENV_PS_ADDRESS=0.0.0.0:8080
+      - ENV_PS_DATABASE_URL=postgres://plannedspend_user:plannedspend_pass@db:5432/plannedspend?sslmode=disable
+      - ENV_PS_JWTSECRET=super_secret_jwt_key_change_me
+      - ENV_PS_STATIC_DIR=./static
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: plannedspend_user
+      POSTGRES_PASSWORD: plannedspend_pass
+      POSTGRES_DB: plannedspend
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plannedspend_user -d plannedspend"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

@@ -1,0 +1,22 @@
+info:
+  name: CREATE
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: http://{{host_url}}/api/user
+  body:
+    type: form-urlencoded
+    data:
+      - name: username
+        value: test
+      - name: password
+        value: test
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
